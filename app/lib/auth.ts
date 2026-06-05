@@ -25,3 +25,10 @@ export function extractIdFromRequest(request: Request): number | null {
   if (!token) return null;
   return verifyToken(token)?.id ?? null;
 }
+
+export class AuthError extends Error {
+  constructor(message = "No auth token") {
+    super(message);
+    this.name = "AuthError";
+  }
+}
