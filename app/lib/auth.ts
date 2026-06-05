@@ -9,11 +9,19 @@ export function signToken(id: number, username: string): string {
   return token;
 }
 
-export function verifyToken(token: string): { id: number, username: string } | null {
+export function verifyToken(token: string): { id: number; username: string } | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as { id: number, username: string };
+    return jwt.verify(token, JWT_SECRET) as { id: number; username: string };
   } catch (error) {
     console.log("ERROR >> Failed to verify JWT token", { error });
     return null;
   }
+}
+
+export function extractIdFromRequest(request: Request): number | null {
+  const header = request.headers.get("Authorization");
+  const token = header?.replace("Bearer ", "");
+
+  if (!token) return null;
+  return verifyToken(token)?.id ?? null;
 }
