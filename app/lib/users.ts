@@ -1,19 +1,29 @@
-export async function fetchUser(token: string) {
-  if (!token) {
-    console.log("Missing Token!");
-    return;
-  }
+import { getAuthHeaders } from "@/app/lib/headers";
 
-  const resp = await fetch("/api/users/me", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+export async function fetchUser() {
+  const res = await fetch("/api/users/me", {
+    headers: getAuthHeaders(),
   });
 
-  if (!resp.ok) {
+  if (!res.ok) {
     throw new Error("Failed to fetch user");
   }
 
-  const data = await resp.json();
+  const data = await res.json();
   return data.user;
+}
+
+export async function fetchSessionHistory(cursor: number | null) {
+  const res = await fetch("/api/users/session-history", {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ cursor }),
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch session history");
+  }
+
+  // contains { session, nextCursor }
+  return await res.json();
 }

@@ -8,3 +8,24 @@ export interface User {
   session_count: number;
   solve_count: number;
 }
+
+export interface Session {
+  id: number;
+  best_ao12: number | null;
+  best_ao5: number | null;
+  date_created: string;
+  session_average: number;
+  session_end: number | null;
+  session_start: number | null;
+  total_solves: number;
+  user_id: number;
+}
+
+export interface Solve {
+  id: number;
+  penalty: string | null;
+  scramble: string;
+  session_id: number;
+  solve_date: number | null;
+  solve_time: number;
+}

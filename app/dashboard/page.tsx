@@ -4,9 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { fetchUser } from "@/app/lib/users";
 import { User } from "@/app/lib/types";
+import { AuthError } from "@/app/lib/auth";
 
 import ProfileView from "@/components/dashboard/ProfileView";
-import SolveHistory from "@/components/dashboard/SolveHistory";
+import HistoryView from "@/components/dashboard/HistoryView";
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
@@ -14,21 +15,17 @@ export default function Dashboard() {
   const router = useRouter();
 
   const getUser = async () => {
-    const token = localStorage.getItem("cubebook-auth") || "";
-
-    if (!token) {
-      router.push("/");
-    }
-
     setLoading(true);
 
     try {
-      const user = await fetchUser(token);
+      const user = await fetchUser();
       setUser(user);
     } catch (error) {
       console.log("Failed to fetch user data: ", { error });
-      router.push("/");
-      //do something else?
+
+      if (error instanceof AuthError) {
+        router.push("/");
+      }
     } finally {
       setLoading(false);
     }
@@ -43,7 +40,7 @@ export default function Dashboard() {
     <div className="min-h-screen px-6 py-8">
       <div className="space-y-6">
         <ProfileView user={user} />
-        <SolveHistory user={user} />
+        <HistoryView user={user} />
       </div>
     </div>
   );
