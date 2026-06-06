@@ -12,12 +12,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Boxes, Box, ChevronDown, FileUp } from "lucide-react";
+import { Layers, Clock, ChevronDown, FileUp } from "lucide-react";
 import SessionHistory from "./SessionHistory";
 import SolveHistory from "./SolveHistory";
 import { AuthError } from "@/app/lib/auth";
 
-import { fetchSessionHistory } from "@/app/lib/users";
+import { fetchSessionHistory, fetchSolveHistory } from "@/app/lib/users";
 
 export default function HistoryView({ user }: { user: User }) {
   const router = useRouter();
@@ -49,18 +49,18 @@ export default function HistoryView({ user }: { user: User }) {
   const getPrependedIcon = () => {
     switch (historyMode) {
       case "SESSIONS":
-        return <Boxes />;
+        return <Layers />;
       case "SOLVES":
-        return <Box />;
+        return <Clock />;
     }
   };
 
   const renderHistoryContent = () => {
     switch (historyMode) {
       case "SESSIONS":
-        return <SessionHistory />;
+        return <SessionHistory sessions={sessions} />;
       case "SOLVES":
-        return <SolveHistory />;
+        return <SolveHistory solves={solves} />;
     }
   };
 
@@ -70,13 +70,17 @@ export default function HistoryView({ user }: { user: User }) {
     try {
       const { sessions, nextCursor } = await fetchSessionHistory(dataCursor);
 
-      setSessions((prev) => [...prev, ...sessions]);
       setDataCursor(nextCursor);
+      setSessions((prev) => {
+        const existing = new Set(prev.map((s) => s.id));
+        const newSessions = sessions.filter((s: Session) => !existing.has(s.id));
+        return [...prev, ...newSessions];
+      });
     } catch (error) {
+      console.log("Failed to get session history: ", { error });
+
       if (error instanceof AuthError) {
         router.push("/");
-      } else {
-        console.log("Failed to get session history: ", { error });
       }
     } finally {
       setLoading(false);
@@ -84,7 +88,26 @@ export default function HistoryView({ user }: { user: User }) {
   };
 
   const getSolves = async () => {
-    console.log("NO-OP");
+    setLoading(true);
+
+    try {
+      const { solves, nextCursor } = await fetchSolveHistory(dataCursor);
+
+      setDataCursor(nextCursor);
+      setSolves((prev) => {
+        const existing = new Set(prev.map((s) => s.id));
+        const newSolves = solves.filter((s: Solve) => !existing.has(s.id));
+        return [...prev, ...newSolves];
+      });
+    } catch (error) {
+      console.log("Failed to get solve history: ", { error });
+
+      if (error instanceof AuthError) {
+        router.push("/");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -103,7 +126,7 @@ export default function HistoryView({ user }: { user: User }) {
   }, [historyMode]);
 
   return (
-    <Card className="w-[35%]">
+    <Card className="flex w-[35%] flex-1 gap-0 pb-0">
       <CardHeader className="border-b border-primary/50">
         <div className="flex min-w-0 items-center justify-between">
           <div>{getHeaderText()}</div>
@@ -125,7 +148,7 @@ export default function HistoryView({ user }: { user: User }) {
                     }}
                     className={`text-primary/70 ${historyMode === "SESSIONS" ? "bg-primary/10 text-primary" : ""}`}
                   >
-                    <Boxes />
+                    <Layers />
                     SESSIONS
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -135,7 +158,7 @@ export default function HistoryView({ user }: { user: User }) {
                     }}
                     className={`text-primary/70 ${historyMode === "SOLVES" ? "bg-primary/10 text-primary" : ""}`}
                   >
-                    <Box />
+                    <Clock />
                     SOLVES
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -148,7 +171,7 @@ export default function HistoryView({ user }: { user: User }) {
           </div>
         </div>
       </CardHeader>
-      <CardContent>{renderHistoryContent()}</CardContent>
+      <CardContent className="p-0">{renderHistoryContent()}</CardContent>
     </Card>
   );
 }

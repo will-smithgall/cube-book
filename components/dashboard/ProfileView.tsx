@@ -2,15 +2,7 @@
 
 import { User } from "@/app/lib/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-
-function formatTime(ms: number | null): string {
-  if (ms === null) return "—";
-  const totalSeconds = ms / 1000;
-  if (totalSeconds < 60) return totalSeconds.toFixed(2) + "s";
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = (totalSeconds % 60).toFixed(2).padStart(5, "0");
-  return `${minutes}:${seconds}`;
-}
+import { formatSolveTime } from "@/app/lib/utilts";
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -35,14 +27,14 @@ export default function ProfileView({ user }: { user: User }) {
           </div>
           <div className="flex flex-col items-end gap-0.5">
             <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Personal Best</span>
-            <span className="text-3xl font-medium text-primary">{formatTime(user.pb)}</span>
+            <span className="text-3xl font-medium text-primary">{formatSolveTime(user.pb)}</span>
           </div>
         </div>
       </CardHeader>
       <CardContent className="pt-0">
         <div className="flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-4">
-          <Stat label="ao5 PB" value={formatTime(user.ao5_pb)} />
-          <Stat label="ao12 PB" value={formatTime(user.ao12_pb)} />
+          <Stat label="ao5 PB" value={formatSolveTime(user.ao5_pb)} />
+          <Stat label="ao12 PB" value={formatSolveTime(user.ao12_pb)} />
           <Stat label="Sessions" value={user.session_count.toString()} />
           <Stat label="Solves" value={user.solve_count.toString()} />
         </div>

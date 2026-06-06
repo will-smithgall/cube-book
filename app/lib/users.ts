@@ -24,6 +24,21 @@ export async function fetchSessionHistory(cursor: number | null) {
     throw new Error("Failed to fetch session history");
   }
 
-  // contains { session, nextCursor }
+  // contains { sessions, nextCursor }
+  return await res.json();
+}
+
+export async function fetchSolveHistory(cursor: number | null) {
+  const res = await fetch("/api/users/solve-history", {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ cursor }),
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch solve history");
+  }
+
+  // { solves, nextCursor }
   return await res.json();
 }

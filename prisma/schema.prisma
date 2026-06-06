@@ -50,14 +50,14 @@ model Session {
 }
 
 model Solve {
-  id         Int       @id @default(autoincrement())
-  session    Session   @relation(fields: [session_id], references: [id])
+  id         Int      @id @default(autoincrement())
+  session    Session  @relation(fields: [session_id], references: [id])
   session_id Int
   solve_time Int
   scramble   String
-  penalty    Penalty   @default(NONE)
-  solve_date DateTime?
-  pb_user    User?     @relation("pb_solve")
+  penalty    Penalty  @default(NONE)
+  solve_date DateTime @default(now())
+  pb_user    User?    @relation("pb_solve")
 }
 
 enum Penalty {

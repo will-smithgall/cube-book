@@ -37,8 +37,8 @@ export default function Dashboard() {
 
   if (!user) return null;
   return (
-    <div className="min-h-screen px-6 py-8">
-      <div className="space-y-6">
+    <div className="flex min-h-screen flex-col px-6 py-8">
+      <div className="flex flex-1 flex-col space-y-6">
         <ProfileView user={user} />
         <HistoryView user={user} />
       </div>
