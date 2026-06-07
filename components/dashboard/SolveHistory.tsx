@@ -32,10 +32,6 @@ export default function SolveHistory({ solves }: { solves: Solve[] }) {
 
           {/* Date + session */}
           <div className="flex w-[25%] shrink-0 items-center justify-end gap-2">
-            <span className="flex w-[25%] items-center gap-1 text-xs tabular-nums text-muted-foreground/70">
-              <Layers className="h-3 w-3 text-primary/40" />
-              {s.session_id === 1 ? <>{s.session_id}</> : s.session_id}
-            </span>
             <span className="flex items-center gap-1 text-xs text-muted-foreground/70">
               <Calendar className="h-3 w-3 text-primary/40" />
               {formatDate(s.solve_date)}
