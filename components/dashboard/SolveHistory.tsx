@@ -1,5 +1,5 @@
 import { Solve } from "@/app/lib/types";
-import { formatSolveTime, formatDate } from "@/app/lib/utilts";
+import { formatSolveTime, formatDate } from "@/app/lib/utils";
 
 function formatTimeWithPenalty(time: number, penalty: string | null) {
   const formatted = formatSolveTime(time);

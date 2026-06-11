@@ -42,3 +42,33 @@ export async function fetchSolveHistory(cursor: number | null) {
   // { solves, nextCursor }
   return await res.json();
 }
+
+export async function fetchGraphData(historyType: string, selectedSession: number | null) {
+  const params: Record<string, string> = { history: historyType };
+  if (selectedSession) params.selected_session = String(selectedSession);
+
+  const res = await fetch("/api/users/graph-history?" + new URLSearchParams(params).toString(), {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch graph data");
+  }
+
+  return await res.json();
+}
+
+export async function fetchSessionSolves(sessionId: number, cursor: number | null) {
+  const res = await fetch("/api/users/solve-history", {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ cursor, session_id: sessionId }),
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch session solves");
+  }
+
+  return await res.json();
+}

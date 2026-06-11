@@ -16,7 +16,7 @@ export interface Session {
   date_created: string;
   session_average: number | null;
   session_end: string | null;
-  session_start: string | null;
+  session_start: string;
   total_solves: number;
   user_id: number;
 }
@@ -28,4 +28,21 @@ export interface Solve {
   session_id: number;
   solve_date: string;
   solve_time: number;
+}
+
+export interface GraphPoint {
+  id: number;
+  time: number | null;
+  total_solves?: number;
+  best_ao5?: number | null;
+  best_ao12?: number | null;
+  scramble?: string;
+  penalty?: string | null;
+}
+
+export interface GraphHeaderData {
+  total_sessions: number;
+  total_solves: number;
+  start: string | null;
+  end: string | null;
 }

@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       user_id: userId,
     },
     orderBy: {
-      date_created: "desc",
+      session_start: "desc",
     },
     take: PAGE_SIZE,
     ...(cursor && {

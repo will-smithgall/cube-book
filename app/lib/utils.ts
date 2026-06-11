@@ -26,3 +26,9 @@ export function formatDate(date: string | null): string {
   if (months < 12) return `${months}mo`;
   return `${Math.floor(months / 12)}y`;
 }
+
+export function formatTickLabel(ms: number): string {
+  const sec = ms / 1000;
+  if (sec >= 60) return `${(sec / 60).toFixed(1)}m`;
+  return `${sec.toFixed(1)}s`;
+}

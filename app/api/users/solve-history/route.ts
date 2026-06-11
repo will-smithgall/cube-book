@@ -9,15 +9,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid User" }, { status: 401 });
   }
 
-  const { cursor } = await request.json();
+  const { cursor, session_id } = await request.json();
   const PAGE_SIZE = 100;
 
   // fetch most recent sessions first
   const solves = await prisma.solve.findMany({
     where: {
-      session: {
-        user_id: userId,
-      },
+      ...(session_id
+        ? { session_id }
+        : { session: { user_id: userId } }),
     },
     orderBy: {
       solve_date: "desc",

@@ -15,6 +15,7 @@ import {
 import { Layers, Clock, ChevronDown, FileUp } from "lucide-react";
 import SessionHistory from "./SessionHistory";
 import SolveHistory from "./SolveHistory";
+import SelectedSessionOverlay from "./SelectedSessionOverlay";
 import { AuthError } from "@/app/lib/auth";
 
 import { fetchSessionHistory, fetchSolveHistory } from "@/app/lib/users";
@@ -22,18 +23,28 @@ import { fetchSessionHistory, fetchSolveHistory } from "@/app/lib/users";
 export default function HistoryView({
   user,
   setRefetchProfile,
+  historyMode,
+  setHistoryMode,
+  selectedSession,
+  setSelectedSession,
+  sessions,
+  setSessions,
 }: {
   user: User;
   setRefetchProfile: Dispatch<SetStateAction<boolean>>;
+  historyMode: string;
+  setHistoryMode: Dispatch<SetStateAction<string>>;
+  selectedSession: Session | null;
+  setSelectedSession: Dispatch<SetStateAction<Session | null>>;
+  sessions: Session[];
+  setSessions: Dispatch<SetStateAction<Session[]>>;
 }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [historyMode, setHistoryMode] = useState<string>("SESSIONS"); //Sessions or Solves
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const [dataCursor, setDataCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [sessions, setSessions] = useState<Session[]>([]);
   const [solves, setSolves] = useState<Solve[]>([]);
   const [fetchFreshHistory, setFetchFreshHistory] = useState<boolean>(false);
 
@@ -67,7 +78,9 @@ export default function HistoryView({
   const renderHistoryContent = () => {
     switch (historyMode) {
       case "SESSIONS":
-        return <SessionHistory sessions={sessions} />;
+        return (
+          <SessionHistory sessions={sessions} selectedSession={selectedSession} setSelectedSession={setSelectedSession} />
+        );
       case "SOLVES":
         return <SolveHistory solves={solves} />;
     }
@@ -189,13 +202,13 @@ export default function HistoryView({
   }, [historyMode, fetchFreshHistory]);
 
   return (
-    <Card className="flex h-full w-[35%] flex-col gap-0 overflow-hidden pb-0">
+    <Card className="flex h-full flex-col gap-0 overflow-hidden pb-0">
       <CardHeader className="border-b border-primary/50">
         <div className="flex min-w-0 items-center justify-between">
           <div>{getHeaderText()}</div>
           <div className="flex items-end gap-2">
             <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-              <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger asChild className="hover:cursor-pointer">
                 <Button variant="ghost" className="border-0 ring-1 ring-primary/50 text-primary">
                   {getPrependedIcon()}
                   {historyMode}
@@ -207,6 +220,7 @@ export default function HistoryView({
                   <DropdownMenuItem
                     onClick={() => {
                       setDataCursor(null);
+                      setSelectedSession(null);
                       setHistoryMode("SESSIONS");
                     }}
                     className={`text-primary/70 ${historyMode === "SESSIONS" ? "bg-primary/10 text-primary" : ""}`}
@@ -217,6 +231,7 @@ export default function HistoryView({
                   <DropdownMenuItem
                     onClick={() => {
                       setDataCursor(null);
+                      setSelectedSession(null);
                       setHistoryMode("SOLVES");
                     }}
                     className={`text-primary/70 ${historyMode === "SOLVES" ? "bg-primary/10 text-primary" : ""}`}
@@ -229,7 +244,7 @@ export default function HistoryView({
             </DropdownMenu>
             <Button
               variant="ghost"
-              className="border-0 ring-1 ring-primary/50 text-primary"
+              className="border-0 ring-1 ring-primary/50 text-primary hover:cursor-pointer"
               onClick={() => fileInputRef.current?.click()}
             >
               <FileUp />
@@ -246,9 +261,12 @@ export default function HistoryView({
           </div>
         </div>
       </CardHeader>
-      <CardContent ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto p-0">
-        {renderHistoryContent()}
-      </CardContent>
+      <div className="relative min-h-0 flex-1">
+        {selectedSession && <SelectedSessionOverlay session={selectedSession} onClose={() => setSelectedSession(null)} />}
+        <CardContent ref={scrollRef} onScroll={handleScroll} className="absolute inset-0 overflow-y-auto p-0">
+          {renderHistoryContent()}
+        </CardContent>
+      </div>
     </Card>
   );
 }

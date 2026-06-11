@@ -1,25 +1,24 @@
 import { Session } from "@/app/lib/types";
-import { formatSolveTime, formatDate } from "@/app/lib/utilts";
+import { formatSolveTime, formatDate } from "@/app/lib/utils";
+import { Dispatch, SetStateAction } from "react";
 
-function DateRange({ start, end }: { start: string | null; end: string | null }) {
-  const s = formatDate(start);
-  const e = formatDate(end);
-
-  if (!s && !e) return <span className="text-muted-foreground/40">No date</span>;
-  if (s && !e) return <span>{s}</span>;
-  if (s && e && s === e) return <span>{s}</span>;
-  return (
-    <span>
-      {s} — {e}
-    </span>
-  );
-}
-
-export default function SessionHistory({ sessions }: { sessions: Session[] }) {
+export default function SessionHistory({
+  sessions,
+  selectedSession,
+  setSelectedSession,
+}: {
+  sessions: Session[];
+  selectedSession: Session | null;
+  setSelectedSession: Dispatch<SetStateAction<Session | null>>;
+}) {
   return (
     <div>
       {sessions.map((s) => (
-        <div key={s.id} className="flex h-[44px] items-center border-b border-primary/50 px-4 hover:bg-foreground/[0.04]">
+        <div
+          key={s.id}
+          className={`flex h-[44px] hover:cursor-pointer items-center border-b border-primary/50 px-4 ${selectedSession?.id === s.id ? "bg-primary/20" : "hover:bg-foreground/[0.04]"}`}
+          onClick={() => setSelectedSession(s)}
+        >
           <div className="flex w-[35%] shrink-0 items-center gap-2">
             <span className="text-lg font-medium tabular-nums text-foreground">{formatSolveTime(s.session_average)}</span>
             <span className="text-xs text-muted-foreground">
@@ -38,7 +37,7 @@ export default function SessionHistory({ sessions }: { sessions: Session[] }) {
           </div>
 
           <div className="flex w-[25%] shrink-0 items-center justify-end text-xs text-muted-foreground">
-            <DateRange start={s.session_start} end={s.session_end} />
+            {formatDate(s.session_start)}
           </div>
         </div>
       ))}
