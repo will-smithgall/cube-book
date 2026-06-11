@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { User, Session, Solve } from "@/app/lib/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -21,6 +21,8 @@ import { fetchSessionHistory, fetchSolveHistory } from "@/app/lib/users";
 
 export default function HistoryView({ user }: { user: User }) {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [historyMode, setHistoryMode] = useState<string>("SESSIONS"); //Sessions or Solves
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const [dataCursor, setDataCursor] = useState<number | null>(null);
@@ -110,6 +112,45 @@ export default function HistoryView({ user }: { user: User }) {
     }
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+    const token = localStorage.getItem("cubebook-auth") || "";
+
+    const res = await fetch("/api/users/import-session", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    if (!res.ok) {
+      console.log("Failed to import sessoin");
+      // want to show a toast of some kind here
+
+      if (res.status === 401) {
+        router.push("/");
+        return;
+      }
+    }
+  };
+
+  const handleScroll = () => {
+    const element = scrollRef.current;
+    if (!element || loading || dataCursor === null) return;
+
+    if (element.scrollTop + element.clientHeight >= element.scrollHeight - 50) {
+      historyMode === "SESSIONS" ? getSessions() : getSolves();
+    }
+  };
+
   useEffect(() => {
     if (!user) {
       return;
@@ -126,7 +167,7 @@ export default function HistoryView({ user }: { user: User }) {
   }, [historyMode]);
 
   return (
-    <Card className="flex w-[35%] flex-1 gap-0 pb-0">
+    <Card className="flex h-full w-[35%] flex-col gap-0 overflow-hidden pb-0">
       <CardHeader className="border-b border-primary/50">
         <div className="flex min-w-0 items-center justify-between">
           <div>{getHeaderText()}</div>
@@ -164,14 +205,28 @@ export default function HistoryView({ user }: { user: User }) {
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="ghost" className="border-0 ring-1 ring-primary/50 text-primary">
+            <Button
+              variant="ghost"
+              className="border-0 ring-1 ring-primary/50 text-primary"
+              onClick={() => fileInputRef.current?.click()}
+            >
               <FileUp />
               IMPORT SESSION
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv"
+                className="hidden"
+                disabled={loading}
+                onChange={handleFileUpload}
+              />
             </Button>
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-0">{renderHistoryContent()}</CardContent>
+      <CardContent ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto p-0">
+        {renderHistoryContent()}
+      </CardContent>
     </Card>
   );
 }

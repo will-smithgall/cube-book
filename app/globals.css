@@ -126,5 +126,8 @@
   }
   html {
     @apply font-mono;
+    scrollbar-color: oklch(0.7 0.2 290 / 0.3) transparent;
+    scrollbar-width: thin;
   }
+
 }

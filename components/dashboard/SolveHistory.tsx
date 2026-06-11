@@ -1,42 +1,29 @@
 import { Solve } from "@/app/lib/types";
 import { formatSolveTime, formatDate } from "@/app/lib/utilts";
-import { Clock, Calendar, Shuffle, Layers } from "lucide-react";
 
-function PenaltyBadge({ penalty }: { penalty: string | null }) {
-  if (penalty === "PLUS_TWO") return <span className="text-[10px] font-medium text-yellow-400">+2</span>;
-  if (penalty === "DNF") return <span className="text-[10px] font-medium text-destructive">DNF</span>;
-  return null;
+function formatTimeWithPenalty(time: number, penalty: string | null) {
+  const formatted = formatSolveTime(time);
+  if (penalty === "PLUS_TWO") return `${formatted}+`;
+  return formatted;
 }
 
 export default function SolveHistory({ solves }: { solves: Solve[] }) {
   return (
     <div>
       {solves.map((s) => (
-        <div key={s.id} className="flex items-center border-b border-primary/50 px-4 py-3">
-          {/* Time + penalty */}
-          <div className="flex w-[20%] shrink-0 items-center gap-2">
-            <Clock className="h-3.5 w-3.5 text-primary/70" />
-            <span
-              className={`text-base font-medium ${s.penalty === "DNF" ? "text-muted-foreground line-through" : "text-foreground"}`}
-            >
-              {formatSolveTime(s.solve_time)}
-            </span>
-            <PenaltyBadge penalty={s.penalty} />
-          </div>
+        <div
+          key={s.id}
+          className="flex h-[44px] items-center gap-3 border-b border-primary/50 px-4 hover:bg-foreground/[0.04]"
+        >
+          <span
+            className={`w-[110px] shrink-0 text-lg font-medium tabular-nums ${s.penalty === "DNF" ? "text-destructive line-through" : s.penalty === "PLUS_TWO" ? "text-yellow-400" : "text-foreground"}`}
+          >
+            {formatTimeWithPenalty(s.solve_time, s.penalty)}
+          </span>
 
-          {/* Scramble */}
-          <div className="flex w-[55%] shrink-0 items-center gap-2 overflow-hidden">
-            <Shuffle className="h-3.5 w-3.5 shrink-0 text-primary/40" />
-            <span className="truncate text-sm text-muted-foreground">{s.scramble}</span>
-          </div>
+          <span className="flex-1 truncate font-mono text-xs text-muted-foreground">{s.scramble}</span>
 
-          {/* Date + session */}
-          <div className="flex w-[25%] shrink-0 items-center justify-end gap-2">
-            <span className="flex items-center gap-1 text-xs text-muted-foreground/70">
-              <Calendar className="h-3 w-3 text-primary/40" />
-              {formatDate(s.solve_date)}
-            </span>
-          </div>
+          <span className="w-9 shrink-0 text-right text-xs text-muted-foreground">{formatDate(s.solve_date)}</span>
         </div>
       ))}
     </div>

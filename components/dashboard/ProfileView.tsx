@@ -1,44 +1,56 @@
 "use client";
 
 import { User } from "@/app/lib/types";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { formatSolveTime } from "@/app/lib/utilts";
+import { TrendingUp, BarChart3, Layers, Clock } from "lucide-react";
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <div className="h-3 w-3 shrink-0 rounded-sm bg-primary/30" /> {/* icon placeholder */}
-      <span className="text-base font-medium text-foreground">{value}</span>
-      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</span>
+    <div className="flex items-center gap-2 py-[13px] pl-4">
+      <span className="text-[15px] text-primary/70">{icon}</span>
+      <div>
+        <div className="text-[15px] font-medium text-foreground">{value}</div>
+        <div className="text-[10px] uppercase tracking-[0.07em] text-foreground/30">{label}</div>
+      </div>
     </div>
   );
 }
 
 export default function ProfileView({ user }: { user: User }) {
   return (
-    <Card className="w-[35%]">
-      <CardHeader className="pb-4">
-        <div className="flex min-w-0 items-start justify-between">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 pr-4">
-            <h2 className="truncate text-3xl font-medium text-primary">{user.username}</h2>
-            <span className="text-[10px] text-muted-foreground/60">
+    <div className="w-[35%] shrink-0 ring-1 ring-primary/50 bg-card">
+      {/* Top section */}
+      <div className="flex items-center justify-between px-[22px] pb-4 pt-5">
+        {/* Left: avatar + identity */}
+        <div className="flex items-center gap-3">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center border-[0.5px] border-primary/30 bg-primary/15">
+            <span className="text-xl font-medium text-primary">{user.username[0].toUpperCase()}</span>
+          </div>
+          <div>
+            <div className="text-lg font-medium text-foreground">{user.username}</div>
+            <div className="text-xs text-foreground/30">
               joined {new Date(user.date_created).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-            </span>
-          </div>
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Personal Best</span>
-            <span className="text-3xl font-medium text-primary">{formatSolveTime(user.pb)}</span>
+            </div>
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-4">
-          <Stat label="ao5 PB" value={formatSolveTime(user.ao5_pb)} />
-          <Stat label="ao12 PB" value={formatSolveTime(user.ao12_pb)} />
-          <Stat label="Sessions" value={user.session_count.toString()} />
-          <Stat label="Solves" value={user.solve_count.toString()} />
+
+        {/* Right: PB */}
+        <div className="text-right">
+          <div className="text-[10px] uppercase tracking-[0.1em] text-foreground/30">Personal Best</div>
+          <div className="text-[34px] font-medium tracking-tight text-primary">{formatSolveTime(user.pb)}</div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Divider */}
+      <div className="h-[0.5px] bg-primary/50" />
+
+      {/* Stats strip */}
+      <div className="grid grid-cols-4">
+        <Stat icon={<TrendingUp className="h-[15px] w-[15px]" />} label="Ao5 PB" value={formatSolveTime(user.ao5_pb)} />
+        <Stat icon={<BarChart3 className="h-[15px] w-[15px]" />} label="Ao12 PB" value={formatSolveTime(user.ao12_pb)} />
+        <Stat icon={<Layers className="h-[15px] w-[15px]" />} label="Sessions" value={user.session_count.toString()} />
+        <Stat icon={<Clock className="h-[15px] w-[15px]" />} label="Solves" value={user.solve_count.toString()} />
+      </div>
+    </div>
   );
 }
