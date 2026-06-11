@@ -11,7 +11,8 @@ import HistoryView from "@/components/dashboard/HistoryView";
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [refetchProfile, setRefetchProfile] = useState<boolean>(false);
   const router = useRouter();
 
   const getUser = async () => {
@@ -32,8 +33,10 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
+    setRefetchProfile(false);
+
     getUser();
-  }, []);
+  }, [refetchProfile]);
 
   if (!user) return null;
   return (
@@ -42,7 +45,7 @@ export default function Dashboard() {
         <ProfileView user={user} />
       </div>
       <div className="min-h-0 flex-1">
-        <HistoryView user={user} />
+        <HistoryView user={user} setRefetchProfile={setRefetchProfile} />
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Dispatch, SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { User, Session, Solve } from "@/app/lib/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -19,7 +19,13 @@ import { AuthError } from "@/app/lib/auth";
 
 import { fetchSessionHistory, fetchSolveHistory } from "@/app/lib/users";
 
-export default function HistoryView({ user }: { user: User }) {
+export default function HistoryView({
+  user,
+  setRefetchProfile,
+}: {
+  user: User;
+  setRefetchProfile: Dispatch<SetStateAction<boolean>>;
+}) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -29,6 +35,7 @@ export default function HistoryView({ user }: { user: User }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [solves, setSolves] = useState<Solve[]>([]);
+  const [fetchFreshHistory, setFetchFreshHistory] = useState<boolean>(false);
 
   const getHeaderText = () => {
     let total = user.session_count;
@@ -63,6 +70,17 @@ export default function HistoryView({ user }: { user: User }) {
         return <SessionHistory sessions={sessions} />;
       case "SOLVES":
         return <SolveHistory solves={solves} />;
+    }
+  };
+
+  const fetchActiveData = async () => {
+    switch (historyMode) {
+      case "SESSIONS":
+        getSessions();
+        break;
+      case "SOLVES":
+        getSolves();
+        break;
     }
   };
 
@@ -114,8 +132,9 @@ export default function HistoryView({ user }: { user: User }) {
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
+
+    setLoading(true);
 
     const formData = new FormData();
     formData.append("file", file);
@@ -137,9 +156,18 @@ export default function HistoryView({ user }: { user: User }) {
 
       if (res.status === 401) {
         router.push("/");
+        setLoading(false);
         return;
       }
     }
+
+    // refetch fresh session/solve data and profile data
+    setSessions([]);
+    setSolves([]);
+    setDataCursor(null);
+    setFetchFreshHistory(true);
+    setRefetchProfile(true);
+    setLoading(false);
   };
 
   const handleScroll = () => {
@@ -156,15 +184,9 @@ export default function HistoryView({ user }: { user: User }) {
       return;
     }
 
-    switch (historyMode) {
-      case "SESSIONS":
-        getSessions();
-        break;
-      case "SOLVES":
-        getSolves();
-        break;
-    }
-  }, [historyMode]);
+    setFetchFreshHistory(false);
+    fetchActiveData();
+  }, [historyMode, fetchFreshHistory]);
 
   return (
     <Card className="flex h-full w-[35%] flex-col gap-0 overflow-hidden pb-0">
