@@ -1,9 +1,19 @@
 "use client";
 
-import { User } from "@/app/lib/types";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useDashboard } from "@/contexts/DashboardContext";
 import { formatSolveTime } from "@/app/lib/utils";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { TrendingUp, BarChart3, Layers, Clock } from "lucide-react";
+import { TrendingUp, BarChart3, Layers, Clock, LogOut, FileUp } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import ImportSessionPopover from "@/components/dashboard/ImportSessionPopover";
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
@@ -17,40 +27,80 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
   );
 }
 
-export default function ProfileView({ user }: { user: User }) {
+export default function ProfileView() {
+  const { user, handleFileUpload, importLoading } = useDashboard();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const router = useRouter();
+
+  if (!user) return null;
+
+  const handleLogout = () => {
+    localStorage.clear();
+    router.push("/");
+  };
+
+  const onFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    await handleFileUpload(e);
+    setImportOpen(false);
+  };
+
   return (
-    <Card className="shrink-0 gap-0 overflow-hidden py-0">
-      <CardHeader className="border-b border-primary/50 px-[22px] pb-4 pt-5">
-        <div className="flex items-center justify-between">
-          {/* Left: avatar + identity */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center border-[0.5px] border-primary/30 bg-primary/15">
-              <span className="text-xl font-medium text-primary">{user.username[0].toUpperCase()}</span>
-            </div>
-            <div>
-              <div className="text-lg font-medium text-foreground">{user.username}</div>
-              <div className="text-xs text-foreground/30">
-                joined {new Date(user.date_created).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+    <>
+      <Card className="shrink-0 gap-0 overflow-hidden py-0">
+        <CardHeader className="border-b border-primary/50 px-[22px] pb-4 pt-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+                <DropdownMenuTrigger asChild className="hover:cursor-pointer">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center border-[0.5px] border-primary/30 bg-primary/15 hover:bg-primary/30">
+                    <span className="text-xl font-medium text-primary">{user.username[0].toUpperCase()}</span>
+                  </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="min-w-max ring-1 ring-primary/50">
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem onClick={() => setImportOpen(true)} className="text-primary">
+                      <FileUp />
+                      IMPORT SESSION
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleLogout} className="border-0 ring-1 ring-primary/50 text-primary">
+                      <LogOut />
+                      LOGOUT
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <div>
+                <div className="text-lg font-medium text-foreground">{user.username}</div>
+                <div className="text-xs text-foreground/30">
+                  joined {new Date(user.date_created).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Right: PB */}
-          <div className="text-right">
-            <div className="text-[10px] uppercase tracking-[0.1em] text-foreground/30">Personal Best</div>
-            <div className="text-[34px] font-medium tracking-tight text-primary">{formatSolveTime(user.pb)}</div>
+            <div className="text-right">
+              <div className="text-[10px] uppercase tracking-[0.1em] text-foreground/30">Personal Best</div>
+              <div className="text-[34px] font-medium tracking-tight text-primary">{formatSolveTime(user.pb)}</div>
+            </div>
           </div>
-        </div>
-      </CardHeader>
+        </CardHeader>
 
-      <CardContent className="p-0">
-        <div className="grid grid-cols-4">
-          <Stat icon={<TrendingUp className="h-[15px] w-[15px]" />} label="Ao5 PB" value={formatSolveTime(user.ao5_pb)} />
-          <Stat icon={<BarChart3 className="h-[15px] w-[15px]" />} label="Ao12 PB" value={formatSolveTime(user.ao12_pb)} />
-          <Stat icon={<Layers className="h-[15px] w-[15px]" />} label="Sessions" value={user.session_count.toString()} />
-          <Stat icon={<Clock className="h-[15px] w-[15px]" />} label="Solves" value={user.solve_count.toString()} />
-        </div>
-      </CardContent>
-    </Card>
+        <CardContent className="p-0">
+          <div className="grid grid-cols-4">
+            <Stat icon={<TrendingUp className="h-[15px] w-[15px]" />} label="Ao5 PB" value={formatSolveTime(user.ao5_pb)} />
+            <Stat icon={<BarChart3 className="h-[15px] w-[15px]" />} label="Ao12 PB" value={formatSolveTime(user.ao12_pb)} />
+            <Stat icon={<Layers className="h-[15px] w-[15px]" />} label="Sessions" value={user.session_count.toString()} />
+            <Stat icon={<Clock className="h-[15px] w-[15px]" />} label="Solves" value={user.solve_count.toString()} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <ImportSessionPopover
+        open={importOpen}
+        setOpen={setImportOpen}
+        handleFileUpload={onFileUpload}
+        loading={importLoading}
+      />
+    </>
   );
 }

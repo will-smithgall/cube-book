@@ -1,6 +1,5 @@
 import { Session } from "@/app/lib/types";
 import { formatSolveTime, formatDate } from "@/app/lib/utils";
-import { Dispatch, SetStateAction } from "react";
 
 export default function SessionHistory({
   sessions,
@@ -9,7 +8,7 @@ export default function SessionHistory({
 }: {
   sessions: Session[];
   selectedSession: Session | null;
-  setSelectedSession: Dispatch<SetStateAction<Session | null>>;
+  setSelectedSession: (session: Session | null) => void;
 }) {
   return (
     <div>
