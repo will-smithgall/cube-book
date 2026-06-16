@@ -8,36 +8,25 @@ import { AuthError } from "@/app/lib/auth";
 import { toast } from "sonner";
 
 interface DashboardContextType {
-  // User
   user: User | null;
   loading: boolean;
-
-  // History mode
   historyMode: string;
   setHistoryMode: (mode: string) => void;
-
-  // Sessions & solves
   sessions: Session[];
   solves: Solve[];
   dataCursor: number | null;
   getSessions: () => Promise<void>;
   getSolves: () => Promise<void>;
   historyLoading: boolean;
-
-  // Selected session
-  selectedSession: Session | null;
   setSelectedSession: (session: Session | null) => void;
-
-  // Graph
   graphData: GraphPoint[];
   headerData: GraphHeaderData | null;
   graphType: string | null;
   graphLoading: boolean;
   onPointSelect: (id: number) => void;
-
-  // Import
   handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   importLoading: boolean;
+  selectedSession: Session | null;
 }
 
 const DashboardContext = createContext<DashboardContextType | null>(null);
@@ -51,11 +40,9 @@ export function useDashboard() {
 export function DashboardProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
-  // User
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // History
   const [historyMode, setHistoryModeRaw] = useState("SESSIONS");
   const [sessions, setSessions] = useState<Session[]>([]);
   const [solves, setSolves] = useState<Solve[]>([]);
@@ -63,27 +50,25 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [fetchFresh, setFetchFresh] = useState(false);
 
-  // Selection
-  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
-
-  // Graph
   const [graphData, setGraphData] = useState<GraphPoint[]>([]);
   const [headerData, setHeaderData] = useState<GraphHeaderData | null>(null);
   const [graphType, setGraphType] = useState<string | null>(null);
   const [graphLoading, setGraphLoading] = useState(true);
   const abortRef = useRef<AbortController | null>(null);
 
-  // Import
   const [importLoading, setImportLoading] = useState(false);
+  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
 
-  // --- Fetch user ---
   const getUser = async () => {
     setLoading(true);
+
     try {
-      const u = await fetchUser();
-      setUser(u);
+      const user = await fetchUser();
+      setUser(user);
     } catch (error) {
-      if (error instanceof AuthError) router.push("/");
+      if (error instanceof AuthError) {
+        router.push("/");
+      }
     } finally {
       setLoading(false);
     }
@@ -93,56 +78,65 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     getUser();
   }, []);
 
-  // --- History mode switch ---
   const setHistoryMode = (mode: string) => {
     setDataCursor(null);
     setSelectedSession(null);
     setHistoryModeRaw(mode);
   };
 
-  // --- Fetch sessions ---
   const getSessions = async () => {
     setHistoryLoading(true);
+
     try {
       const { sessions: newSessions, nextCursor } = await fetchSessionHistory(dataCursor);
+
       setDataCursor(nextCursor);
       setSessions((prev) => {
         const existing = new Set(prev.map((s) => s.id));
         return [...prev, ...newSessions.filter((s: Session) => !existing.has(s.id))];
       });
     } catch (error) {
-      if (error instanceof AuthError) router.push("/");
+      if (error instanceof AuthError) {
+        router.push("/");
+      }
     } finally {
       setHistoryLoading(false);
     }
   };
 
-  // --- Fetch solves ---
   const getSolves = async () => {
     setHistoryLoading(true);
+
     try {
       const { solves: newSolves, nextCursor } = await fetchSolveHistory(dataCursor);
+
       setDataCursor(nextCursor);
       setSolves((prev) => {
         const existing = new Set(prev.map((s) => s.id));
         return [...prev, ...newSolves.filter((s: Solve) => !existing.has(s.id))];
       });
     } catch (error) {
-      if (error instanceof AuthError) router.push("/");
+      if (error instanceof AuthError) {
+        router.push("/");
+      }
     } finally {
       setHistoryLoading(false);
     }
   };
 
-  // --- Fetch active history on mode change or fresh fetch ---
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      return;
+    }
+
     setFetchFresh(false);
-    if (historyMode === "SESSIONS") getSessions();
-    else getSolves();
+    if (historyMode === "SESSIONS") {
+      getSessions();
+    } else {
+      getSolves();
+    }
   }, [historyMode, fetchFresh, user]);
 
-  // --- Fetch graph data ---
   useEffect(() => {
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -150,32 +144,43 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
     const fetchData = async () => {
       setGraphLoading(true);
+
       try {
         const { graph_data, header_data, graph_type } = await fetchGraphData(historyMode, selectedSession?.id ?? null);
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) {
+          return;
+        }
+
         setGraphData(graph_data);
         setHeaderData(header_data);
         setGraphType(graph_type);
       } catch (error) {
-        if (controller.signal.aborted) return;
-        if (error instanceof AuthError) router.push("/");
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        if (error instanceof AuthError) {
+          router.push("/");
+        }
       } finally {
-        if (!controller.signal.aborted) setGraphLoading(false);
+        if (!controller.signal.aborted) {
+          setGraphLoading(false);
+        }
       }
     };
 
-    if (user) fetchData();
+    if (user) {
+      fetchData();
+    }
     return () => controller.abort();
   }, [historyMode, selectedSession, fetchFresh, user]);
 
-  // --- Point select on graph ---
   const onPointSelect = (id: number) => {
     if (graphType === "SESSION") {
       setSelectedSession(sessions.find((s) => s.id === id) ?? null);
     }
   };
 
-  // --- File upload ---
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
