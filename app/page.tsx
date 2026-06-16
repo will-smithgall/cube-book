@@ -33,17 +33,17 @@ export default function Home() {
     checkToken(token);
   }, []);
 
-  return !showForm ? (
-    <p>loading</p>
-  ) : (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden">
-      <div
-        className="pointer-events-none absolute h-[700px] w-[700px] rounded-full"
-        style={{
-          background: "radial-gradient(circle, oklch(0.7 0.2 290 / 0.06) 0%, transparent 70%)",
-        }}
-      />
-      <AuthForm />
-    </div>
+  return (
+    showForm && (
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden">
+        <div
+          className="pointer-events-none absolute h-[700px] w-[700px] rounded-full"
+          style={{
+            background: "radial-gradient(circle, oklch(0.7 0.2 290 / 0.06) 0%, transparent 70%)",
+          }}
+        />
+        <AuthForm />
+      </div>
+    )
   );
 }

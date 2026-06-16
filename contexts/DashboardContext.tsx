@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { User, Session, Solve, GraphPoint, GraphHeaderData } from "@/app/lib/types";
 import { fetchUser, fetchSessionHistory, fetchSolveHistory, fetchGraphData } from "@/app/lib/users";
 import { AuthError } from "@/app/lib/auth";
+import { toast } from "sonner";
 
 interface DashboardContextType {
   // User
@@ -192,12 +193,16 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     });
 
     if (!res.ok) {
+      toast.error("Failed to process session upload", { position: "top-right" });
+
       if (res.status === 401) {
         router.push("/");
         setImportLoading(false);
         return;
       }
     }
+
+    const body = await res.json();
 
     // Reset and refetch everything
     setSessions([]);
@@ -206,6 +211,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setFetchFresh(true);
     setImportLoading(false);
     getUser(); // refresh profile stats
+
+    toast.success(
+      `Processed session from ${new Date(body.session_start).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
+    );
   };
 
   return (

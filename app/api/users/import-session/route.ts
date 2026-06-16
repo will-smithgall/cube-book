@@ -47,12 +47,13 @@ export async function POST(request: Request) {
 
   // Compute best ao5, best ao12, and session average
   const { best_ao5, best_ao12, session_average } = calculateAverages(solves);
+  const sessionStart = solves[0].solve_date;
 
   const session = await prisma.session.create({
     data: {
       user_id: userId,
       total_solves: solves.length,
-      session_start: solves[0].solve_date,
+      session_start: sessionStart,
       session_end: solves[solves.length - 1].solve_date,
       session_average,
       best_ao5,
@@ -100,7 +101,10 @@ export async function POST(request: Request) {
     pb: SolveData;
     ao5_pb: number;
     ao12_pb: number;
-  }> = {};
+    session_start: Date;
+  }> = {
+    session_start: sessionStart,
+  };
 
   if (best_ao5 && (!user?.ao5_pb || best_ao5 < user?.ao5_pb)) {
     updateData.ao5_pb = best_ao5;
