@@ -71,6 +71,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       setUser(user);
     } catch (error) {
       if (error instanceof AuthError) {
+        toast.error("Reauthentication required", { position: "top-right" });
+
         router.push("/");
       }
     } finally {
@@ -110,6 +112,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       });
     } catch (error) {
       if (error instanceof AuthError) {
+        toast.error("Reauthentication required", { position: "top-right" });
+
         router.push("/");
       }
     } finally {
@@ -130,6 +134,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       });
     } catch (error) {
       if (error instanceof AuthError) {
+        toast.error("Reauthentication required", { position: "top-right" });
+
         router.push("/");
       }
     } finally {
@@ -159,7 +165,11 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       setGraphLoading(true);
 
       try {
-        const { graph_data, header_data, graph_type } = await fetchGraphData(historyMode, selectedSession?.id ?? null, filterMode);
+        const { graph_data, header_data, graph_type } = await fetchGraphData(
+          historyMode,
+          selectedSession?.id ?? null,
+          filterMode,
+        );
         if (controller.signal.aborted) {
           return;
         }
@@ -173,6 +183,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         }
 
         if (error instanceof AuthError) {
+          toast.error("Reauthentication required", { position: "top-right" });
+
           router.push("/");
         }
       } finally {
@@ -232,6 +244,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
     toast.success(
       `Processed session from ${new Date(body.session_start).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
+      { position: "top-right" },
     );
   };
 
