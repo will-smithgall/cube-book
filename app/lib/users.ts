@@ -13,11 +13,11 @@ export async function fetchUser() {
   return data.user;
 }
 
-export async function fetchSessionHistory(cursor: number | null) {
+export async function fetchSessionHistory(cursor: number | null, filter: string) {
   const res = await fetch("/api/users/session-history", {
     method: "POST",
     headers: getAuthHeaders(),
-    body: JSON.stringify({ cursor }),
+    body: JSON.stringify({ cursor, filter }),
   });
 
   if (!res.ok) {
@@ -28,11 +28,11 @@ export async function fetchSessionHistory(cursor: number | null) {
   return await res.json();
 }
 
-export async function fetchSolveHistory(cursor: number | null) {
+export async function fetchSolveHistory(cursor: number | null, filter: string) {
   const res = await fetch("/api/users/solve-history", {
     method: "POST",
     headers: getAuthHeaders(),
-    body: JSON.stringify({ cursor }),
+    body: JSON.stringify({ cursor, filter }),
   });
 
   if (!res.ok) {
@@ -43,8 +43,8 @@ export async function fetchSolveHistory(cursor: number | null) {
   return await res.json();
 }
 
-export async function fetchGraphData(historyType: string, selectedSession: number | null) {
-  const params: Record<string, string> = { history: historyType };
+export async function fetchGraphData(historyType: string, selectedSession: number | null, filter: string) {
+  const params: Record<string, string> = { history: historyType, filter };
   if (selectedSession) params.selected_session = String(selectedSession);
 
   const res = await fetch("/api/users/graph-history?" + new URLSearchParams(params).toString(), {

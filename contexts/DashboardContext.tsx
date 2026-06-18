@@ -27,6 +27,8 @@ interface DashboardContextType {
   handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   importLoading: boolean;
   selectedSession: Session | null;
+  filterMode: string;
+  setFilterMode: (mode: string) => void;
 }
 
 const DashboardContext = createContext<DashboardContextType | null>(null);
@@ -59,6 +61,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [importLoading, setImportLoading] = useState(false);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
 
+  const [filterMode, setFilterModeRaw] = useState("DATE");
+
   const getUser = async () => {
     setLoading(true);
 
@@ -81,14 +85,23 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const setHistoryMode = (mode: string) => {
     setDataCursor(null);
     setSelectedSession(null);
+    setFilterMode("DATE");
     setHistoryModeRaw(mode);
+  };
+
+  const setFilterMode = (mode: string) => {
+    setSessions([]);
+    setSolves([]);
+    setDataCursor(null);
+    setSelectedSession(null);
+    setFilterModeRaw(mode);
   };
 
   const getSessions = async () => {
     setHistoryLoading(true);
 
     try {
-      const { sessions: newSessions, nextCursor } = await fetchSessionHistory(dataCursor);
+      const { sessions: newSessions, nextCursor } = await fetchSessionHistory(dataCursor, filterMode);
 
       setDataCursor(nextCursor);
       setSessions((prev) => {
@@ -108,7 +121,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setHistoryLoading(true);
 
     try {
-      const { solves: newSolves, nextCursor } = await fetchSolveHistory(dataCursor);
+      const { solves: newSolves, nextCursor } = await fetchSolveHistory(dataCursor, filterMode);
 
       setDataCursor(nextCursor);
       setSolves((prev) => {
@@ -135,7 +148,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     } else {
       getSolves();
     }
-  }, [historyMode, fetchFresh, user]);
+  }, [historyMode, filterMode, fetchFresh, user]);
 
   useEffect(() => {
     abortRef.current?.abort();
@@ -146,7 +159,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       setGraphLoading(true);
 
       try {
-        const { graph_data, header_data, graph_type } = await fetchGraphData(historyMode, selectedSession?.id ?? null);
+        const { graph_data, header_data, graph_type } = await fetchGraphData(historyMode, selectedSession?.id ?? null, filterMode);
         if (controller.signal.aborted) {
           return;
         }
@@ -173,7 +186,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       fetchData();
     }
     return () => controller.abort();
-  }, [historyMode, selectedSession, fetchFresh, user]);
+  }, [historyMode, selectedSession, filterMode, fetchFresh, user]);
 
   const onPointSelect = (id: number) => {
     if (graphType === "SESSION") {
@@ -244,6 +257,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         onPointSelect,
         handleFileUpload,
         importLoading,
+        filterMode,
+        setFilterMode,
       }}
     >
       {children}
