@@ -1,15 +1,10 @@
 import { Session } from "@/app/lib/types";
 import { formatSolveTime, formatDate } from "@/app/lib/utils";
+import { useDashboard } from "@/contexts/DashboardContext";
 
-export default function SessionHistory({
-  sessions,
-  selectedSession,
-  setSelectedSession,
-}: {
-  sessions: Session[];
-  selectedSession: Session | null;
-  setSelectedSession: (session: Session | null) => void;
-}) {
+export default function SessionHistory({ sessions }: { sessions: Session[] }) {
+  const { selectedSession, setSelectedSession } = useDashboard();
+
   return (
     <div>
       {sessions.map((s) => (

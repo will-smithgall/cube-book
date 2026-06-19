@@ -29,6 +29,8 @@ interface DashboardContextType {
   selectedSession: Session | null;
   filterMode: string;
   setFilterMode: (mode: string) => void;
+  selectedSolve: Solve | null;
+  setSelectedSolve: (solve: Solve | null) => void;
 }
 
 const DashboardContext = createContext<DashboardContextType | null>(null);
@@ -60,6 +62,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   const [importLoading, setImportLoading] = useState(false);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  const [selectedSolve, setSelectedSolve] = useState<Solve | null>(null);
 
   const [filterMode, setFilterModeRaw] = useState("DATE");
 
@@ -87,6 +90,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const setHistoryMode = (mode: string) => {
     setDataCursor(null);
     setSelectedSession(null);
+    setSelectedSolve(null);
     setFilterMode("DATE");
     setHistoryModeRaw(mode);
   };
@@ -96,6 +100,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setSolves([]);
     setDataCursor(null);
     setSelectedSession(null);
+    setSelectedSolve(null);
     setFilterModeRaw(mode);
   };
 
@@ -157,6 +162,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   }, [historyMode, filterMode, fetchFresh, user]);
 
   useEffect(() => {
+    console.log(selectedSolve);
+  }, [selectedSolve]);
+
+  useEffect(() => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -203,6 +212,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const onPointSelect = (id: number) => {
     if (graphType === "SESSION") {
       setSelectedSession(sessions.find((s) => s.id === id) ?? null);
+    } else if (graphType === "SOLVE") {
+      setSelectedSolve(solves.find((s) => s.id === id) ?? null);
     }
   };
 
@@ -272,6 +283,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         importLoading,
         filterMode,
         setFilterMode,
+        selectedSolve,
+        setSelectedSolve,
       }}
     >
       {children}

@@ -1,5 +1,6 @@
 import { Solve } from "@/app/lib/types";
 import { formatSolveTime, formatDate } from "@/app/lib/utils";
+import { useDashboard } from "@/contexts/DashboardContext";
 
 function formatTimeWithPenalty(time: number, penalty: string | null) {
   const formatted = formatSolveTime(time);
@@ -8,12 +9,15 @@ function formatTimeWithPenalty(time: number, penalty: string | null) {
 }
 
 export default function SolveHistory({ solves }: { solves: Solve[] }) {
+  const { selectedSolve, setSelectedSolve } = useDashboard();
+
   return (
     <div>
       {solves.map((s) => (
         <div
           key={s.id}
-          className="flex h-[44px] items-center gap-3 border-b border-primary/50 px-4 hover:bg-foreground/[0.04]"
+          className={`flex h-[44px] items-center gap-3 border-b border-primary/50 px-4 hover:bg-foreground/[0.04] ${selectedSolve?.id === s.id ? "bg-primary/20" : "hover:bg-foreground/[0.04]"}`}
+          onClick={() => setSelectedSolve(s)}
         >
           <span
             className={`w-[110px] shrink-0 text-lg font-medium tabular-nums ${s.penalty === "DNF" ? "text-destructive line-through" : s.penalty === "PLUS_TWO" ? "text-yellow-400" : "text-foreground"}`}

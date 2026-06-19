@@ -81,9 +81,7 @@ export default function HistoryView() {
   const renderHistoryContent = () => {
     switch (historyMode) {
       case "SESSIONS":
-        return (
-          <SessionHistory sessions={sessions} selectedSession={selectedSession} setSelectedSession={setSelectedSession} />
-        );
+        return <SessionHistory sessions={sessions} />;
       case "SOLVES":
         return <SolveHistory solves={solves} />;
     }
