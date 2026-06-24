@@ -162,10 +162,6 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   }, [historyMode, filterMode, fetchFresh, user]);
 
   useEffect(() => {
-    console.log(selectedSolve);
-  }, [selectedSolve]);
-
-  useEffect(() => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -220,7 +216,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
           id: point.id,
           solve_time: point.time!,
           scramble: point.scramble!,
-          penalty: point.penalty ?? null,
+          penalty: point.penalty ?? "NONE",
           session_id: point.session_id!,
           solve_date: point.solve_date!,
         });

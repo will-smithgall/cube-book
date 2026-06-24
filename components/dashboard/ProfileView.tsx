@@ -28,7 +28,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
 }
 
 export default function ProfileView() {
-  const { user, handleFileUpload, importLoading } = useDashboard();
+  const { user, handleFileUpload, importLoading, setSelectedSolve, setSelectedSession } = useDashboard();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const router = useRouter();
@@ -80,15 +80,41 @@ export default function ProfileView() {
 
             <div className="text-right">
               <div className="text-[10px] uppercase tracking-[0.1em] text-foreground/30">Personal Best</div>
-              <div className="text-[34px] font-medium tracking-tight text-primary">{formatSolveTime(user.pb)}</div>
+              <div
+                className="text-[34px] font-medium tracking-tight text-primary hover:cursor-pointer hover:text-foreground"
+                onClick={() => {
+                  setSelectedSolve(user.pb_solve);
+                  setSelectedSession(null);
+                }}
+              >
+                {formatSolveTime(user.pb)}
+              </div>
             </div>
           </div>
         </CardHeader>
 
         <CardContent className="p-0">
           <div className="grid grid-cols-4">
-            <Stat icon={<TrendingUp className="h-[15px] w-[15px]" />} label="Ao5 PB" value={formatSolveTime(user.ao5_pb)} />
-            <Stat icon={<BarChart3 className="h-[15px] w-[15px]" />} label="Ao12 PB" value={formatSolveTime(user.ao12_pb)} />
+            <div
+              className="hover:cursor-pointer hover:bg-primary/10"
+              onClick={() => setSelectedSession(user.ao5_pb_session)}
+            >
+              <Stat
+                icon={<TrendingUp className="h-[15px] w-[15px]" />}
+                label="Ao5 PB"
+                value={formatSolveTime(user.ao5_pb)}
+              />
+            </div>
+            <div
+              className="hover:cursor-pointer hover:bg-primary/10"
+              onClick={() => setSelectedSession(user.ao12_pb_session)}
+            >
+              <Stat
+                icon={<BarChart3 className="h-[15px] w-[15px]" />}
+                label="Ao12 PB"
+                value={formatSolveTime(user.ao12_pb)}
+              />
+            </div>
             <Stat icon={<Layers className="h-[15px] w-[15px]" />} label="Sessions" value={user.session_count.toString()} />
             <Stat icon={<Clock className="h-[15px] w-[15px]" />} label="Solves" value={user.solve_count.toString()} />
           </div>

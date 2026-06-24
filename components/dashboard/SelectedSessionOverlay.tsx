@@ -77,8 +77,7 @@ export default function SelectedSessionOverlay({ session, onClose }: { session: 
             </>
           )}
           <>
-            {" "}
-            · <span className="font-medium">{new Date(session.session_start).toLocaleDateString("en-US")}</span>
+            {" "}· <span className="font-medium">{new Date(session.session_start).toLocaleDateString("en-US")}</span>
           </>
         </span>
         <button

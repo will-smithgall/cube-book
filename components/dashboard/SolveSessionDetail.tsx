@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { useDashboard } from "@/contexts/DashboardContext";
 import CubeScene from "@/components/dashboard/cube-render/CubeScene";
@@ -5,7 +6,10 @@ import { formatSolveTime } from "@/app/lib/utils";
 
 export default function SolveSessionDetail() {
   const { selectedSolve } = useDashboard();
-  const moves = selectedSolve?.scramble.split(" ").filter(Boolean) ?? [];
+  const moves = useMemo(
+    () => selectedSolve?.scramble?.split(" ").filter(Boolean) ?? [],
+    [selectedSolve?.id],
+  );
 
   if (!selectedSolve) {
     return (

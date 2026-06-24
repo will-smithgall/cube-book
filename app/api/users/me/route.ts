@@ -17,6 +17,9 @@ export async function GET(request: Request) {
       password_hash: true,
     },
     include: {
+      pb_solve: true,
+      ao5_pb_session: true,
+      ao12_pb_session: true,
       _count: {
         select: { sessions: true },
       },
@@ -35,11 +38,14 @@ export async function GET(request: Request) {
     },
   });
 
-  const { _count, ...userData } = user;
+  const { _count, pb_solve, ao5_pb_session, ao12_pb_session, ...userData } = user;
 
   return NextResponse.json({
     user: {
       ...userData,
+      pb_solve: pb_solve ?? null,
+      ao5_pb_session: ao5_pb_session ?? null,
+      ao12_pb_session: ao12_pb_session ?? null,
       session_count: _count.sessions,
       solve_count: solveCount,
     },
