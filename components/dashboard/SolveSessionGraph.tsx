@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import SolveTimeLineChart from "./graph/SolveTimeLineChart";
 
 export default function SolveSessionGraph() {
-  const { graphData, headerData, graphType, graphLoading, onPointSelect } = useDashboard();
+  const { graphData, headerData, graphType, graphLoading, onPointSelect, selectedSolve } = useDashboard();
 
   const formatDate = (date: string | null) => {
     if (!date) return "—";
@@ -41,7 +41,7 @@ export default function SolveSessionGraph() {
       <CardHeader className="border-b border-primary/50 text-right">{headerData && renderHeader()}</CardHeader>
       <CardContent className="min-h-0 flex-1">
         {!graphLoading && graphData.length > 0 && (
-          <SolveTimeLineChart data={graphData} graphType={graphType} onPointSelect={onPointSelect} />
+          <SolveTimeLineChart data={graphData} graphType={graphType} onPointSelect={onPointSelect} selectedId={selectedSolve?.id} />
         )}
       </CardContent>
     </Card>

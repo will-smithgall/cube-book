@@ -16,6 +16,7 @@ export default function SolveHistory({ solves }: { solves: Solve[] }) {
       {solves.map((s) => (
         <div
           key={s.id}
+          data-solve-id={s.id}
           className={`flex h-[44px] items-center gap-3 border-b border-primary/50 px-4 hover:bg-foreground/[0.04] ${selectedSolve?.id === s.id ? "bg-primary/20" : "hover:bg-foreground/[0.04]"}`}
           onClick={() => setSelectedSolve(s)}
         >

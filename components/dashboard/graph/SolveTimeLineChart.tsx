@@ -18,10 +18,12 @@ export default function SolveTimeLineChart({
   data,
   graphType,
   onPointSelect,
+  selectedId,
 }: {
   data: GraphPoint[];
   graphType: string | null;
   onPointSelect?: (id: number) => void;
+  selectedId?: number | null;
 }) {
   const points = data.filter((d) => d.time != null).map((d, i) => ({ ...d, index: i, time: d.time! }));
 
@@ -82,6 +84,16 @@ export default function SolveTimeLineChart({
             fill: primary,
             r: 2.5,
           }),
+          ...(selectedId != null
+            ? [Plot.dot(points.filter((p) => p.id === selectedId), {
+                x: "index",
+                y: "time",
+                fill: "#ffffff",
+                stroke: primary,
+                strokeWidth: 2,
+                r: 5,
+              })]
+            : []),
           Plot.tip(
             points,
             Plot.pointerX({
@@ -115,7 +127,7 @@ export default function SolveTimeLineChart({
         marginLeft: MARGIN_LEFT,
         marginRight: MARGIN_RIGHT,
       }}
-      onPointClick={onPointSelect && graphType === "SESSION" ? (i) => onPointSelect(points[i].id) : undefined}
+      onPointClick={onPointSelect ? (i) => onPointSelect(points[i].id) : undefined}
       marginLeft={MARGIN_LEFT}
       marginRight={MARGIN_RIGHT}
       pointCount={points.length}

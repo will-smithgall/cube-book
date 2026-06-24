@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useDashboard } from "@/contexts/DashboardContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ export default function HistoryView() {
     historyLoading,
     selectedSession,
     setSelectedSession,
+    selectedSolve,
     filterMode,
     setFilterMode,
   } = useDashboard();
@@ -94,6 +95,12 @@ export default function HistoryView() {
       historyMode === "SESSIONS" ? getSessions() : getSolves();
     }
   };
+
+  useEffect(() => {
+    if (!selectedSolve || !scrollRef.current) return;
+    const el = scrollRef.current.querySelector(`[data-solve-id="${selectedSolve.id}"]`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selectedSolve]);
 
   return (
     <Card className="flex h-full flex-col gap-0 overflow-hidden pb-0">

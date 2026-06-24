@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   }
 
   const { cursor, session_id, filter } = await request.json();
-  const PAGE_SIZE = 100;
+  const PAGE_SIZE = 200;
   const useCursor = filter === "DATE" || !filter;
   const orderBy = ORDER_BY[filter] ?? ORDER_BY.DATE;
 

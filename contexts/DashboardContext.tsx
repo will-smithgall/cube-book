@@ -213,7 +213,18 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     if (graphType === "SESSION") {
       setSelectedSession(sessions.find((s) => s.id === id) ?? null);
     } else if (graphType === "SOLVE") {
-      setSelectedSolve(solves.find((s) => s.id === id) ?? null);
+      const point = graphData.find((p) => p.id === id);
+
+      if (point) {
+        setSelectedSolve({
+          id: point.id,
+          solve_time: point.time!,
+          scramble: point.scramble!,
+          penalty: point.penalty ?? null,
+          session_id: point.session_id!,
+          solve_date: point.solve_date!,
+        });
+      }
     }
   };
 

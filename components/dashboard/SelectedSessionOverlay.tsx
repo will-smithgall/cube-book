@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Session, Solve } from "@/app/lib/types";
 import { fetchSessionSolves } from "@/app/lib/users";
+import { useDashboard } from "@/contexts/DashboardContext";
 import { formatDate, formatSolveTime } from "@/app/lib/utils";
 import { X } from "lucide-react";
 import SolveHistory from "./SolveHistory";
 
 export default function SelectedSessionOverlay({ session, onClose }: { session: Session; onClose: () => void }) {
+  const { selectedSolve } = useDashboard();
   const [solves, setSolves] = useState<Solve[]>([]);
   const [cursor, setCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,6 +40,12 @@ export default function SelectedSessionOverlay({ session, onClose }: { session: 
     setCursor(null);
     loadSolves(null);
   }, [session.id]);
+
+  useEffect(() => {
+    if (!selectedSolve || !scrollRef.current) return;
+    const el = scrollRef.current.querySelector(`[data-solve-id="${selectedSolve.id}"]`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selectedSolve]);
 
   const handleClose = () => {
     setClosing(true);

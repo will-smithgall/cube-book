@@ -38,6 +38,8 @@ export interface GraphPoint {
   best_ao12?: number | null;
   scramble?: string;
   penalty?: string | null;
+  session_id?: number;
+  solve_date?: string;
 }
 
 export interface GraphHeaderData {

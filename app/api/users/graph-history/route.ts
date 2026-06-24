@@ -113,7 +113,10 @@ const solve = async (userId: number, sessionId: number | null, filter: string) =
   const graphData = solves.map((s) => ({
     id: s.id,
     time: s.solve_time,
+    scramble: s.scramble,
     penalty: s.penalty,
+    session_id: s.session_id,
+    solve_date: s.solve_date,
   })).reverse();
 
   // card header data
