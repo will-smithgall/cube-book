@@ -241,13 +241,20 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     });
 
     if (!res.ok) {
-      toast.error("Failed to process session upload", { position: "top-right" });
+      let errorText = "Failed to process session upload";
 
       if (res.status === 401) {
         router.push("/");
         setImportLoading(false);
-        return;
       }
+
+      if (res.status === 409) {
+        errorText = "This session has already been uploaded!";
+      }
+
+      toast.error(errorText, { position: "top-right" });
+      setImportLoading(false);
+      return;
     }
 
     const body = await res.json();

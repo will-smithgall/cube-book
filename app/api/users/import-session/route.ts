@@ -5,6 +5,7 @@ import csv from "csv-parser";
 import { Readable } from "stream";
 import { fromZonedTime } from "date-fns-tz";
 import { Penalty } from "@/app/generated/prisma/enums";
+import crypto from "crypto";
 
 interface SolveData {
   solve_time: number;
@@ -45,6 +46,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No solves found in session file upload" }, { status: 500 });
   }
 
+  // check if this session has already been imported by hashing and comparing hashes
+  const hashString = solves.map((s) => `${s.solve_time}:${s.solve_date}:${s.scramble}`).join("|");
+  const hash = crypto.createHash("sha256").update(hashString).digest("hex");
+
+  const hashSearch = await prisma.session.findFirst({
+    where: {
+      session_hash: hash,
+    },
+  });
+
+  if (hashSearch) {
+    return NextResponse.json({ error: "Session has already been imported!" }, { status: 409 });
+  }
+
   // Compute best ao5, best ao12, and session average
   const { best_ao5, best_ao12, session_average } = calculateAverages(solves);
   const sessionStart = solves[0].solve_date;
@@ -58,6 +73,7 @@ export async function POST(request: Request) {
       session_average,
       best_ao5,
       best_ao12,
+      session_hash: hash,
       solves: {
         create: solves.map((s) => ({
           solve_time: s.solve_time,

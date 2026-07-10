@@ -91,3 +91,53 @@ describe("extractSolveData", () => {
     expect(result.penalty).toBe("DNF");
   });
 });
+
+describe("POST /api/users/import-session - duplicate detection", () => {
+  let token: string;
+  let userId: number;
+
+  const csvContent = `No.;Time;Comment;Scramble;Date;P.1
+1;20.57;;R U R' U' F' D2 L B2 R2 U2 F2 L2 D;2026-06-09 10:28:48;20.57
+2;18.23;;R2 B2 U F2 U2 R2 U' L2 D U' R;2026-06-09 10:30:19;18.23
+3;22.33;;F2 D2 L U' R L B' R' D2 R F2;2026-06-09 10:30:55;22.33
+4;17.78;;L' D F' D L2 U2 L2 U B2 R2 U;2026-06-09 10:31:48;17.78
+5;18.64;;R' F D2 U' B2 L2 U' F2 R2 U';2026-06-09 10:32:26;18.64`;
+
+  beforeAll(async () => {
+    const { createTestUser } = await import("../../helpers");
+    const result = await createTestUser("test-duplicate-import");
+    token = result.token;
+    userId = result.user.id;
+  });
+
+  afterAll(async () => {
+    const { cleanupTestUser } = await import("../../helpers");
+    await cleanupTestUser("test-duplicate-import");
+  });
+
+  const makeRequest = () => {
+    const formData = new FormData();
+    formData.append("file", new File([csvContent], "session.csv", { type: "text/csv" }));
+    formData.append("timezone", "America/New_York");
+
+    return new Request("http://localhost/api/users/import-session", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    });
+  };
+
+  it("accepts the first upload", async () => {
+    const { POST } = await import("@/app/api/users/import-session/route");
+    const res = await POST(makeRequest());
+    expect(res.status).toBe(200);
+  });
+
+  it("rejects a duplicate upload", async () => {
+    const { POST } = await import("@/app/api/users/import-session/route");
+    const res = await POST(makeRequest());
+    const data = await res.json();
+    expect(res.status).toBe(400);
+    expect(data.error).toContain("already been imported");
+  });
+});

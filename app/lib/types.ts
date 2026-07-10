@@ -25,6 +25,7 @@ export interface Session {
   best_ao5: number | null;
   best_ao12: number | null;
   date_created: string;
+  session_hash: string | null;
 }
 
 export interface Solve {
