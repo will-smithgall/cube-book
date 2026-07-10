@@ -47,7 +47,7 @@ model Session {
   date_created    DateTime  @default(now())
   ao5_pb_user     User?     @relation("ao5_pb_session")
   ao12_pb_user    User?     @relation("ao12_pb_session")
-  session_hash    String?   @unique
+  session_hash    String?
 }
 
 model Solve {

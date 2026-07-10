@@ -15,24 +15,12 @@ describe("wcaAverage", () => {
   });
 
   it("returns null if 2+ DNFs", () => {
-    const solves = [
-      makeSolve(10000),
-      makeSolve(12000, "DNF"),
-      makeSolve(11000),
-      makeSolve(13000, "DNF"),
-      makeSolve(9000),
-    ];
+    const solves = [makeSolve(10000), makeSolve(12000, "DNF"), makeSolve(11000), makeSolve(13000, "DNF"), makeSolve(9000)];
     expect(wcaAverage(solves)).toBeNull();
   });
 
   it("treats single DNF as worst, drops best only", () => {
-    const solves = [
-      makeSolve(10000),
-      makeSolve(12000),
-      makeSolve(11000, "DNF"),
-      makeSolve(13000),
-      makeSolve(9000),
-    ];
+    const solves = [makeSolve(10000), makeSolve(12000), makeSolve(11000, "DNF"), makeSolve(13000), makeSolve(9000)];
     // DNF removed, remaining sorted: [9000, 10000, 12000, 13000], drop best (9000) = avg of 10000+12000+13000 = 11667
     expect(wcaAverage(solves)).toBe(11667);
   });
@@ -137,7 +125,7 @@ describe("POST /api/users/import-session - duplicate detection", () => {
     const { POST } = await import("@/app/api/users/import-session/route");
     const res = await POST(makeRequest());
     const data = await res.json();
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(409);
     expect(data.error).toContain("already been imported");
   });
 });
