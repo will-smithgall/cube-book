@@ -5,7 +5,7 @@ import CubeScene from "@/components/dashboard/cube-render/CubeScene";
 import { formatSolveTime } from "@/app/lib/utils";
 
 export default function SolveSessionDetail() {
-  const { selectedSolve } = useDashboard();
+  const { selectedSolve, user } = useDashboard();
   const moves = useMemo(
     () => selectedSolve?.scramble?.split(" ").filter(Boolean) ?? [],
     [selectedSolve?.id],
@@ -34,7 +34,7 @@ export default function SolveSessionDetail() {
         {/* Stats */}
         <div className="flex flex-1 flex-col justify-center gap-1 px-6">
           {/* Big time */}
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-center gap-3">
             <span className="text-4xl font-medium tracking-tight text-primary">
               {formatSolveTime(selectedSolve.solve_time)}
             </span>
@@ -43,6 +43,11 @@ export default function SolveSessionDetail() {
                 className={`text-sm font-medium ${selectedSolve.penalty === "DNF" ? "text-destructive" : "text-yellow-400"}`}
               >
                 {penaltyLabel}
+              </span>
+            )}
+            {selectedSolve.id === user?.pb_solve_id && (
+              <span className="inline-flex items-center bg-primary px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-primary-foreground shadow-[0_0_10px_oklch(0.7_0.2_290_/_0.4)]">
+                PB
               </span>
             )}
           </div>
