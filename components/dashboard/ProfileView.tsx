@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import ImportSessionPopover from "@/components/dashboard/ImportSessionPopover";
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Stat({ icon, label, value, highlight = false }: { icon: React.ReactNode; label: string; value: string; highlight?: boolean }) {
   return (
-    <div className="flex items-center gap-2 py-[13px] pl-4">
+    <div className={`flex items-center gap-2 py-[13px] pl-4 transition-all duration-1000 ${highlight ? "bg-primary/10" : ""}`}>
       <span className="text-[15px] text-primary/70">{icon}</span>
       <div>
-        <div className="text-[15px] font-medium text-foreground">{value}</div>
+        <div className={`text-[15px] font-medium transition-colors duration-1000 ${highlight ? "text-primary" : "text-foreground"}`}>{value}</div>
         <div className="text-[10px] uppercase tracking-[0.07em] text-foreground/30">{label}</div>
       </div>
     </div>
@@ -28,12 +28,16 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
 }
 
 export default function ProfileView() {
-  const { user, handleFileUpload, importLoading, setSelectedSolve, setSelectedSession } = useDashboard();
+  const { user, handleFileUpload, importLoading, setSelectedSolve, setSelectedSession, pbAchievements } = useDashboard();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const router = useRouter();
 
   if (!user) return null;
+
+  const hasPbHighlight = pbAchievements.some((a) => a.type === "pb");
+  const hasAo5Highlight = pbAchievements.some((a) => a.type === "ao5");
+  const hasAo12Highlight = pbAchievements.some((a) => a.type === "ao12");
 
   const handleLogout = () => {
     localStorage.clear();
@@ -81,7 +85,7 @@ export default function ProfileView() {
             <div className="text-right">
               <div className="text-[10px] uppercase tracking-[0.1em] text-foreground/30">Personal Best</div>
               <div
-                className="text-[34px] font-medium tracking-tight text-primary hover:cursor-pointer hover:text-foreground"
+                className={`text-[34px] font-medium tracking-tight hover:cursor-pointer hover:text-foreground transition-all duration-1000 ${hasPbHighlight ? "text-foreground drop-shadow-[0_0_12px_oklch(0.7_0.2_290)]" : "text-primary"}`}
                 onClick={() => {
                   setSelectedSolve(user.pb_solve);
                   setSelectedSession(null);
@@ -103,6 +107,7 @@ export default function ProfileView() {
                 icon={<TrendingUp className="h-[15px] w-[15px]" />}
                 label="Ao5 PB"
                 value={formatSolveTime(user.ao5_pb)}
+                highlight={hasAo5Highlight}
               />
             </div>
             <div
@@ -113,6 +118,7 @@ export default function ProfileView() {
                 icon={<BarChart3 className="h-[15px] w-[15px]" />}
                 label="Ao12 PB"
                 value={formatSolveTime(user.ao12_pb)}
+                highlight={hasAo12Highlight}
               />
             </div>
             <Stat icon={<Layers className="h-[15px] w-[15px]" />} label="Sessions" value={user.session_count.toString()} />

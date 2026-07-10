@@ -5,6 +5,7 @@ import ProfileView from "@/components/dashboard/ProfileView";
 import HistoryView from "@/components/dashboard/HistoryView";
 import SolveSessionGraph from "@/components/dashboard/SolveSessionGraph";
 import SolveSessionDetail from "@/components/dashboard/SolveSessionDetail";
+import PbCelebration from "@/components/dashboard/PbCelebration";
 
 function AnimatedPanel({
   children,
@@ -32,6 +33,7 @@ function DashboardContent() {
 
   return (
     <div className="grid h-screen grid-cols-[35%_1fr] gap-2 px-6 py-8">
+      <PbCelebration />
       <div className="flex min-h-0 flex-col gap-2">
         <AnimatedPanel delay={0}>
           <ProfileView />

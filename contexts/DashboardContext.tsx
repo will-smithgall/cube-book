@@ -8,6 +8,11 @@ import { AuthError } from "@/app/lib/auth";
 import { toast } from "sonner";
 import { useTransition } from "@/contexts/TransitionContext";
 
+interface PbAchievement {
+  type: "pb" | "ao5" | "ao12";
+  value: number;
+}
+
 interface DashboardContextType {
   user: User | null;
   loading: boolean;
@@ -32,6 +37,8 @@ interface DashboardContextType {
   setFilterMode: (mode: string) => void;
   selectedSolve: Solve | null;
   setSelectedSolve: (solve: Solve | null) => void;
+  pbAchievements: PbAchievement[];
+  clearPbAchievements: () => void;
 }
 
 const DashboardContext = createContext<DashboardContextType | null>(null);
@@ -65,8 +72,11 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [importLoading, setImportLoading] = useState(false);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
   const [selectedSolve, setSelectedSolve] = useState<Solve | null>(null);
+  const [pbAchievements, setPbAchievements] = useState<PbAchievement[]>([]);
 
   const [filterMode, setFilterModeRaw] = useState("DATE");
+
+  const clearPbAchievements = () => setPbAchievements([]);
 
   const getUser = async () => {
     setLoading(true);
@@ -262,6 +272,12 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
     const body = await res.json();
 
+    // Check for PB achievements
+    const achievements: PbAchievement[] = [];
+    if (body.pb) achievements.push({ type: "pb", value: body.pb.solve_time });
+    if (body.ao5_pb) achievements.push({ type: "ao5", value: body.ao5_pb });
+    if (body.ao12_pb) achievements.push({ type: "ao12", value: body.ao12_pb });
+
     // Reset and refetch everything
     setSessions([]);
     setSolves([]);
@@ -269,6 +285,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setFetchFresh(true);
     setImportLoading(false);
     getUser(); // refresh profile stats
+
+    if (achievements.length > 0) {
+      setPbAchievements(achievements);
+    }
 
     toast.success(
       `Processed session from ${new Date(body.session_start).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
@@ -302,6 +322,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         setFilterMode,
         selectedSolve,
         setSelectedSolve,
+        pbAchievements,
+        clearPbAchievements,
       }}
     >
       {children}
