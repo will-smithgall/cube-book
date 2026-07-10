@@ -46,13 +46,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No solves found in session file upload" }, { status: 500 });
   }
 
-  // check if this session has already been imported by hashing and comparing hashes
+  // check if this session has already been imported by this user by hashing and comparing hashes
   const hashString = solves.map((s) => `${s.solve_time}:${s.solve_date}:${s.scramble}`).join("|");
   const hash = crypto.createHash("sha256").update(hashString).digest("hex");
 
   const hashSearch = await prisma.session.findFirst({
     where: {
       session_hash: hash,
+      user_id: userId,
     },
   });
 
