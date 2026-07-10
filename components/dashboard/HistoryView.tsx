@@ -82,9 +82,9 @@ export default function HistoryView() {
   const renderHistoryContent = () => {
     switch (historyMode) {
       case "SESSIONS":
-        return <SessionHistory sessions={sessions} />;
+        return <SessionHistory key={filterMode} sessions={sessions} />;
       case "SOLVES":
-        return <SolveHistory solves={solves} />;
+        return <SolveHistory key={filterMode} solves={solves} />;
     }
   };
 

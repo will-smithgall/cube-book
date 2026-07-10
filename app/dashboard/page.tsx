@@ -6,6 +6,25 @@ import HistoryView from "@/components/dashboard/HistoryView";
 import SolveSessionGraph from "@/components/dashboard/SolveSessionGraph";
 import SolveSessionDetail from "@/components/dashboard/SolveSessionDetail";
 
+function AnimatedPanel({
+  children,
+  delay,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay: number;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-500 ${className}`}
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function DashboardContent() {
   const { user, loading } = useDashboard();
 
@@ -14,14 +33,20 @@ function DashboardContent() {
   return (
     <div className="grid h-screen grid-cols-[35%_1fr] gap-2 px-6 py-8">
       <div className="flex min-h-0 flex-col gap-2">
-        <ProfileView />
-        <div className="min-h-0 flex-1">
+        <AnimatedPanel delay={0}>
+          <ProfileView />
+        </AnimatedPanel>
+        <AnimatedPanel delay={100} className="min-h-0 flex-1">
           <HistoryView />
-        </div>
+        </AnimatedPanel>
       </div>
       <div className="flex min-h-0 flex-col gap-2">
-        <SolveSessionGraph />
-        <SolveSessionDetail />
+        <AnimatedPanel delay={200} className="flex min-h-0 flex-1 flex-col">
+          <SolveSessionGraph />
+        </AnimatedPanel>
+        <AnimatedPanel delay={300} className="flex min-h-0 flex-1 flex-col">
+          <SolveSessionDetail />
+        </AnimatedPanel>
       </div>
     </div>
   );

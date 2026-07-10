@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTransition } from "@/contexts/TransitionContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +15,7 @@ export default function AuthForm() {
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
+  const { startTransition } = useTransition();
 
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
@@ -43,6 +45,7 @@ export default function AuthForm() {
     }
 
     localStorage.setItem("cubebook-auth", data.token);
+    startTransition();
     router.push("/dashboard");
   };
 

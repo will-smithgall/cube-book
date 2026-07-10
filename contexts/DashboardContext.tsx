@@ -6,6 +6,7 @@ import { User, Session, Solve, GraphPoint, GraphHeaderData } from "@/app/lib/typ
 import { fetchUser, fetchSessionHistory, fetchSolveHistory, fetchGraphData } from "@/app/lib/users";
 import { AuthError } from "@/app/lib/auth";
 import { toast } from "sonner";
+import { useTransition } from "@/contexts/TransitionContext";
 
 interface DashboardContextType {
   user: User | null;
@@ -43,6 +44,7 @@ export function useDashboard() {
 
 export function DashboardProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const { endTransition } = useTransition();
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -80,6 +82,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       }
     } finally {
       setLoading(false);
+      endTransition();
     }
   };
 

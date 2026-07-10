@@ -1,16 +1,25 @@
+import { useRef } from "react";
 import { Session } from "@/app/lib/types";
 import { formatSolveTime, formatDate } from "@/app/lib/utils";
 import { useDashboard } from "@/contexts/DashboardContext";
 
 export default function SessionHistory({ sessions }: { sessions: Session[] }) {
   const { selectedSession, setSelectedSession } = useDashboard();
+  const animatedCount = useRef(0);
+
+  // Only animate the first batch of items (initial load)
+  // Items beyond the first batch (pagination) won't get animation delays
+  if (sessions.length > 0 && animatedCount.current === 0) {
+    animatedCount.current = sessions.length;
+  }
 
   return (
     <div>
-      {sessions.map((s) => (
+      {sessions.map((s, i) => (
         <div
           key={s.id}
-          className={`flex h-[44px] hover:cursor-pointer items-center border-b border-primary/50 px-4 ${selectedSession?.id === s.id ? "bg-primary/20" : "hover:bg-foreground/[0.04]"}`}
+          className={`flex h-[44px] hover:cursor-pointer items-center border-b border-primary/50 px-4 ${selectedSession?.id === s.id ? "bg-primary/20" : "hover:bg-foreground/[0.04]"} ${i < animatedCount.current ? "animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-300" : ""}`}
+          style={i < animatedCount.current ? { animationDelay: `${Math.min(i * 30, 600)}ms` } : undefined}
           onClick={() => setSelectedSession(s)}
         >
           <div className="flex w-[35%] shrink-0 items-center gap-2">

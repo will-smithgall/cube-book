@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTransition } from "@/contexts/TransitionContext";
 import AuthForm from "@/components/auth/AuthForm";
 
 export default function Home() {
   const router = useRouter();
+  const { startTransition, endTransition } = useTransition();
   const [showForm, setShowForm] = useState<boolean>(false);
 
   const checkToken = async (token: string) => {
@@ -16,8 +18,10 @@ export default function Home() {
     });
 
     if (res.ok) {
+      startTransition();
       router.push("/dashboard");
     } else {
+      endTransition();
       setShowForm(true);
     }
   };
@@ -26,6 +30,7 @@ export default function Home() {
     const token = localStorage.getItem("cubebook-auth") || "";
 
     if (!token) {
+      endTransition();
       setShowForm(true);
       return;
     }
@@ -42,7 +47,9 @@ export default function Home() {
             background: "radial-gradient(circle, oklch(0.7 0.2 290 / 0.06) 0%, transparent 70%)",
           }}
         />
-        <AuthForm />
+        <div className="animate-in fade-in zoom-in-[0.96] duration-500 ease-out">
+          <AuthForm />
+        </div>
       </div>
     )
   );
