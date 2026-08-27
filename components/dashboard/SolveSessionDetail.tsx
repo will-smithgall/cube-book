@@ -14,8 +14,8 @@ export default function SolveSessionDetail() {
   const penaltyLabel = selectedSolve?.penalty === "DNF" ? "DNF" : selectedSolve?.penalty === "PLUS_TWO" ? "+2" : null;
 
   return (
-    <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex min-h-0 flex-1">
+    <Card className="flex h-[350px] lg:min-h-0 lg:flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {!selectedSolve ? (
           <div className="flex flex-1 items-center justify-center">
             <span className="text-xs text-muted-foreground">Select a solve to view details</span>
@@ -23,8 +23,8 @@ export default function SolveSessionDetail() {
         ) : (
           <>
             {/* Cube render */}
-            <div className="flex w-56 shrink-0 items-center justify-center border-r border-primary/50">
-              <div className="h-48 w-48">
+            <div className="flex h-36 w-full shrink-0 items-center justify-center border-b border-primary/50 lg:h-auto lg:w-56 lg:border-b-0 lg:border-r">
+              <div className="h-32 w-32 lg:h-48 lg:w-48">
                 <CubeScene key={selectedSolve.id} moves={moves} />
               </div>
             </div>

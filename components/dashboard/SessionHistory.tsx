@@ -22,24 +22,24 @@ export default function SessionHistory({ sessions }: { sessions: Session[] }) {
           style={i < animatedCount.current ? { animationDelay: `${Math.min(i * 30, 600)}ms` } : undefined}
           onClick={() => setSelectedSession(s)}
         >
-          <div className="flex w-[35%] shrink-0 items-center gap-2">
+          <div className="flex flex-1 shrink-0 lg:w-[35%] lg:flex-none items-center gap-2">
             <span className="text-lg font-medium tabular-nums text-foreground">{formatSolveTime(s.session_average)}</span>
             <span className="text-xs text-muted-foreground">
               {s.total_solves} solve{s.total_solves !== 1 ? "s" : ""}
             </span>
           </div>
 
-          <div className="flex w-[20%] shrink-0 items-center gap-1.5 text-sm">
+          <div className="hidden lg:flex w-[20%] shrink-0 items-center gap-1.5 text-sm">
             <span className="text-xs uppercase text-primary/60">ao5</span>
             <span className="tabular-nums text-foreground">{s.best_ao5 ? formatSolveTime(s.best_ao5) : "—"}</span>
           </div>
 
-          <div className="flex w-[20%] shrink-0 items-center gap-1.5 text-sm">
+          <div className="hidden lg:flex w-[20%] shrink-0 items-center gap-1.5 text-sm">
             <span className="text-xs uppercase text-primary/60">ao12</span>
             <span className="tabular-nums text-foreground">{s.best_ao12 ? formatSolveTime(s.best_ao12) : "—"}</span>
           </div>
 
-          <div className="flex w-[25%] shrink-0 items-center justify-end text-xs text-muted-foreground">
+          <div className="flex shrink-0 lg:w-[25%] items-center justify-end text-xs text-muted-foreground">
             {formatDate(s.session_start)}
           </div>
         </div>

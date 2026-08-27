@@ -32,7 +32,7 @@ function DashboardContent() {
   if (loading || !user) return null;
 
   return (
-    <div className="grid h-screen grid-cols-[35%_1fr] gap-2 px-6 py-8">
+    <div className="flex flex-col gap-2 px-4 py-6 lg:grid lg:h-screen lg:grid-cols-[35%_1fr] lg:gap-2 lg:px-6 lg:py-8">
       <PbCelebration />
       <div className="flex min-h-0 flex-col gap-2">
         <AnimatedPanel delay={0}>

@@ -40,7 +40,7 @@ export default function Home() {
 
   return (
     showForm && (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden">
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
         <div
           className="pointer-events-none absolute h-[700px] w-[700px] rounded-full"
           style={{

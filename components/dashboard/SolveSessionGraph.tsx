@@ -77,7 +77,7 @@ export default function SolveSessionGraph() {
   };
 
   return (
-    <Card className="flex min-h-0 flex-1 flex-col">
+    <Card className="flex h-[300px] lg:min-h-0 lg:flex-1 flex-col">
       <CardHeader className="border-b border-primary/50 text-right">
         <div className={`transition-opacity duration-300 ease-in-out ${fading ? "opacity-0" : "opacity-100"}`}>
           {renderHeader()}

@@ -103,9 +103,9 @@ export default function HistoryView() {
   }, [selectedSolve]);
 
   return (
-    <Card className="flex h-full flex-col gap-0 overflow-hidden pb-0">
+    <Card className="flex h-[400px] lg:h-full flex-col gap-0 overflow-hidden pb-0">
       <CardHeader className="border-b border-primary/50">
-        <div className="flex min-w-0 items-center justify-between">
+        <div className="flex min-w-0 items-center justify-between flex-wrap gap-2">
           <div>{getHeaderText()}</div>
           <div className="flex gap-2">
             {/* FILTER OPTIONS */}

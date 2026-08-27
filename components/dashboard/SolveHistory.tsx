@@ -28,7 +28,7 @@ export default function SolveHistory({ solves }: { solves: Solve[] }) {
           onClick={() => setSelectedSolve(s)}
         >
           <span
-            className={`w-[110px] shrink-0 text-lg font-medium tabular-nums ${s.penalty === "DNF" ? "text-destructive line-through" : s.penalty === "PLUS_TWO" ? "text-yellow-400" : "text-foreground"}`}
+            className={`w-[95px] lg:w-[110px] shrink-0 text-lg font-medium tabular-nums ${s.penalty === "DNF" ? "text-destructive line-through" : s.penalty === "PLUS_TWO" ? "text-yellow-400" : "text-foreground"}`}
           >
             {formatTimeWithPenalty(s.solve_time, s.penalty)}
           </span>

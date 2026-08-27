@@ -57,7 +57,7 @@ export default function ProfileView() {
             <div className="flex items-center gap-3">
               <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
                 <DropdownMenuTrigger asChild className="hover:cursor-pointer">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center border-[0.5px] border-primary/30 bg-primary/15 hover:bg-primary/30">
+                  <div className="flex h-10 w-10 lg:h-14 lg:w-14 shrink-0 items-center justify-center border-[0.5px] border-primary/30 bg-primary/15 hover:bg-primary/30">
                     <span className="text-xl font-medium text-primary">{user.username[0].toUpperCase()}</span>
                   </div>
                 </DropdownMenuTrigger>
@@ -85,7 +85,7 @@ export default function ProfileView() {
             <div className="text-right">
               <div className="text-[10px] uppercase tracking-[0.1em] text-foreground/30">Personal Best</div>
               <div
-                className={`text-[34px] font-medium tracking-tight hover:cursor-pointer hover:text-foreground transition-all duration-1000 ${hasPbHighlight ? "text-foreground drop-shadow-[0_0_12px_oklch(0.7_0.2_290)]" : "text-primary"}`}
+                className={`text-[24px] lg:text-[34px] font-medium tracking-tight hover:cursor-pointer hover:text-foreground transition-all duration-1000 ${hasPbHighlight ? "text-foreground drop-shadow-[0_0_12px_oklch(0.7_0.2_290)]" : "text-primary"}`}
                 onClick={() => {
                   setSelectedSolve(user.pb_solve);
                   setSelectedSession(null);
@@ -98,7 +98,7 @@ export default function ProfileView() {
         </CardHeader>
 
         <CardContent className="p-0">
-          <div className="grid grid-cols-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4">
             <div
               className="hover:cursor-pointer hover:bg-primary/10"
               onClick={() => setSelectedSession(user.ao5_pb_session)}
