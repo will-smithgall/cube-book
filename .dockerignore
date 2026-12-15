@@ -1,0 +1,25 @@
+node_modules
+.next
+out
+build
+
+# Local SQLite databases must not leak into the image; the DB lives on a volume.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+.git
+.gitignore
+.env
+.env.*
+docker-compose.yml
+
+# dev / editor / os cruft
+.DS_Store
+coverage
+__tests__
+visual-inspo
+*.tsbuildinfo
+npm-debug.log*
+README.md

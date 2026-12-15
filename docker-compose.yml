@@ -1,0 +1,26 @@
+services:
+  cube-book:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cube-book:latest
+    container_name: cube-book
+    restart: unless-stopped
+    ports:
+      # Bind to localhost only; Tailscale exposes it across your tailnet.
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: "file:/data/app.db"
+      JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET in a .env file next to docker-compose.yml}"
+      NODE_ENV: "production"
+    volumes:
+      - cube-book-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  cube-book-data:
